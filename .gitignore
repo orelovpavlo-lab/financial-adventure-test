@@ -3,3 +3,6 @@ Thumbs.db
 node_modules/
 test-results/
 *.log
+.data/
+.env
+.env.*

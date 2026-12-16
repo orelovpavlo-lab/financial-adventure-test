@@ -1,0 +1,16 @@
+{
+  "name": "financial-adventure-research",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Five-second research site with PostgreSQL storage",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test server.test.cjs"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  }
+}

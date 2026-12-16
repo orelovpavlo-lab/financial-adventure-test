@@ -1,0 +1,64 @@
+/* Участник проходит тест в пределах одного экрана. Админка использует свою прокрутку. */
+html:has(body.participant){height:100%;overflow:hidden}
+body.participant{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.participant .topbar{width:100%;max-width:1260px;padding:12px 28px;flex-shrink:0}
+.participant .brand{font-size:15px}.participant .brand-star{font-size:27px}
+.participant #app{flex:1;min-height:0;width:100%;padding:12px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.participant .footer{width:100%;max-width:1180px;padding:9px 28px 12px;flex-shrink:0;font-size:11px}
+.participant .footer .text-button{font-size:11px}
+.participant[data-screen=welcome] .topbar,.participant[data-screen=welcome] .footer,.participant[data-screen=video] .topbar,.participant[data-screen=video] .footer{display:none}
+.participant[data-screen=welcome] #app{padding:0}
+.participant .welcome{flex-shrink:0;position:relative;width:min(100vw,calc(100dvh * 1672 / 941));max-width:none;aspect-ratio:1672/941;margin:0;padding:0}
+.participant .intro-art{display:block;width:100%;height:100%;object-fit:contain;border-radius:0;mix-blend-mode:normal}
+.participant .welcome-action{position:absolute;left:6.8%;bottom:7.5%;display:block;margin:0}
+.participant .welcome-action .button{width:auto;min-width:0;min-height:0;font-size:clamp(12px,1.9vw,28px);padding:clamp(7px,1.15vw,19px) clamp(17px,3vw,48px);gap:clamp(10px,2vw,30px);border-radius:clamp(10px,1.5vw,22px)}
+.participant .steps{flex-shrink:0;padding:0 0 16px;font-size:12px}
+.participant .panel{width:100%;max-height:100%;min-height:0;margin:0;flex-shrink:1;padding:clamp(20px,3vh,36px) clamp(22px,4vw,48px)}
+.participant .ready{max-width:760px}.participant .ready h1{margin:12px 0}.participant .ready p{margin:12px 0 16px}.participant .ready .five-icon{width:95px;height:95px;font-size:45px;margin:16px auto 22px}
+.participant .ready .small{margin:20px 0 0}.participant .ready .notice{margin:10px 0;padding:8px 14px}
+.participant .question-panel{width:100%;max-width:900px;flex:1;max-height:650px;display:flex;flex-direction:column}
+.participant .question-meta{flex-shrink:0}.participant .question-track{flex-shrink:0;margin:12px 0 16px}
+.participant #answer-form{display:flex;flex-direction:column;flex:1;min-height:0}
+.participant .question-panel h1{font-size:clamp(23px,3.8vh,34px);line-height:1.2;margin:8px 0 16px;flex-shrink:0}
+.participant .hint{font-size:14px;line-height:1.4;margin:-2px 0 16px;flex-shrink:0}
+.participant textarea{flex:1;width:100%;height:auto;min-height:50px;max-height:none;resize:none;padding:14px 18px;font-size:16px;line-height:1.5}
+.participant .textarea-footer{flex-shrink:0;font-size:10px;line-height:1.4}
+.participant .form-error{flex-shrink:0;min-height:0;margin:8px 0 0;line-height:1.3}
+.participant .form-error:empty{display:none}
+.participant .question-actions{flex-shrink:0;margin-top:16px}.participant .question-actions .button{min-height:48px;padding:12px 24px}
+.participant .scale{flex:1;min-height:0;display:grid;grid-template-rows:repeat(5,minmax(0,1fr));gap:8px;margin:0}
+.participant .scale-choice{min-height:0;padding:8px 14px;font-size:15px;line-height:1.15}
+.participant .scale-number{height:30px;width:30px;flex-shrink:0}.participant .scale-choice input{flex-shrink:0}
+.participant .below-note{flex-shrink:0;margin:10px 0 0;font-size:11px}
+.participant .screening{width:100%;max-width:none;height:100%;min-height:0;display:flex;flex-direction:column;margin:0}
+.participant[data-screen=video] #app{padding:12px 22px}
+.participant .screening-top{flex-shrink:0;margin:0 0 9px;padding:0 5px}
+.participant .video-stage{height:auto;flex:1;min-height:0;width:100%;border-radius:18px;background:radial-gradient(ellipse,#f8f2e3,#e7eedc)}
+.participant .video-stage video{height:100%;width:100%;max-height:100%;object-fit:contain}
+.participant .time-track{flex-shrink:0;margin-top:9px;height:4px}.participant #video-status{flex-shrink:0;margin:7px 0 0;line-height:1.3;font-size:11px}
+.participant[data-screen=finish] #app{justify-content:flex-start;padding-top:clamp(16px,7vh,65px)}
+.participant .finish{max-width:760px;min-height:0;padding:32px 38px}.participant .finish h1{margin:14px 0 18px;font-size:clamp(26px,4vw,38px)}
+.participant .finish p{margin:12px 0 22px}.participant .success-icon{width:58px;height:58px;font-size:28px;margin-bottom:16px}
+.participant .save-status{margin:14px auto 0}.participant .finish-actions:empty{display:none}.participant .finish-actions{margin-top:20px}
+.participant dialog{max-height:calc(100dvh - 40px);overflow:auto}
+@media(max-width:600px){
+ .participant .topbar{padding:9px 16px}.participant .brand{font-size:12px}.participant .badge{font-size:9px}
+ .participant #app{padding:9px 14px}.participant .footer{padding:9px 16px;font-size:9px}.participant .footer .text-button{font-size:9px}
+ .participant .steps{font-size:10px;gap:7px;padding-bottom:13px}.participant .steps i{width:10px}
+ .participant .panel{padding:22px 20px;border-radius:22px}.participant .question-meta{font-size:11px}.participant .eyebrow{font-size:9px}
+ .participant .question-panel h1{font-size:25px}.participant .textarea-footer{font-size:9px}.participant .scale-choice{font-size:14px}
+ .participant .below-note{font-size:10px}.participant[data-screen=video] #app{padding:8px}
+ .participant .finish{padding:26px 22px}.participant .save-status{padding:13px 15px;font-size:13px}
+ .participant .welcome-action .button{font-size:clamp(12px,2.1vw,20px);padding:7px 15px}
+}
+@media(max-height:580px){
+ .participant .topbar{padding:5px 16px}.participant .footer,.participant .steps,.participant .below-note{display:none}
+ .participant #app{padding:8px 14px}.participant .panel{padding:15px 24px}.participant .question-track{margin:7px 0 9px}
+ .participant .question-panel h1{font-size:22px;margin:3px 0 10px}.participant .hint{font-size:12px;margin:0 0 10px}
+ .participant .question-actions{margin-top:9px}.participant .question-actions .button{min-height:38px;padding:8px 22px;font-size:14px}
+ .participant .scale{gap:5px}.participant .scale-choice{padding:4px 12px;font-size:13px}.participant .scale-number{height:22px;width:25px;font-size:12px}
+ .participant .ready .five-icon{display:none}.participant .ready h1{font-size:28px}.participant .ready p{font-size:14px;margin:8px 0 13px}
+ .participant .ready .small{margin:12px 0 0;font-size:11px}.participant .ready .button{min-height:40px;padding:9px 24px}
+ .participant[data-screen=finish] #app{padding-top:12px}.participant .finish{padding:22px 30px}.participant .success-icon{width:40px;height:40px;font-size:22px;margin-bottom:12px}
+ .participant .finish h1{font-size:28px;margin:8px 0 12px}.participant .finish p{font-size:14px;margin:8px 0 13px}.participant .save-status{font-size:12px;padding:10px 15px;margin-top:10px}
+}

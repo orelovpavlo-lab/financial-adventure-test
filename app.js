@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const {config, configured, storage, key, escape: esc, api, download} = Research;
+  const {config, storage, key, escape: esc, api} = Research;
   const app = document.querySelector('#app');
   const questions = [
     {id:'about', title:'О чём была показанная игра?', hint:'Расскажи своими словами. Если не понял — так и напиши.', type:'text'},
@@ -9,22 +9,20 @@
     {id:'audience', title:'Для кого, по твоему мнению, эта игра?', hint:'Напиши, кому она могла бы подойти.', type:'text'},
     {id:'interest', title:'Хотелось бы тебе попробовать эту игру?', type:'scale', labels:['Совсем не хочется','Скорее не хочется','Пока не знаю','Скорее хочется','Очень хочется']},
     {id:'clarity', title:'Насколько понятно, что делать в игре?', type:'scale', labels:['Совсем непонятно','Скорее непонятно','Не уверен','Скорее понятно','Всё понятно']},
-    {id:'improve', title:'Что хотелось бы изменить или узнать об игре?', hint:'Этот вопрос можно пропустить.', type:'text', optional:true},
   ];
   let state = null, questionIndex = 0, currentScreen = 'welcome', saving = false, videoActive = false;
-  const pendingKey = `${key}:pending`, completedKey = `${key}:completed`, localKey = `${key}:responses`;
-  const saved = storage.read(completedKey, null);
+  const pendingKey = `${key}:pending`, completedKey = `${key}:server-completed`;
+  let saved = storage.read(completedKey, null);
   let pending = storage.read(pendingKey, null);
   function setScreen(name, html) {
-    currentScreen = name; app.innerHTML = html; app.focus({preventScroll:true}); window.scrollTo(0,0);
+    currentScreen = name; document.body.dataset.screen = name; app.innerHTML = html; app.focus({preventScroll:true}); window.scrollTo(0,0);
   }
   function steps(active) {
     return `<nav class="steps" aria-label="Этапы исследования">${['Знакомство','5 секунд','Твои впечатления'].map((s,i)=>`<span class="${i===active?'active':i<active?'done':''}"><b>${i<active?'✓':i+1}</b>${s}</span>`).join('<i></i>')}</nav>`;
   }
   function welcome() {
     setScreen('welcome', `<section class="welcome"><img class="intro-art" src="assets/start-screen.png" alt="5 секунд — первое впечатление. Посмотрите короткий ролик, затем ответьте на несколько вопросов о том, что запомнилось. Здесь нет правильных или неправильных ответов.">
-      <div class="mobile-intro"><span class="eyebrow">Маленький тест · большое спасибо</span><h1>5 секунд —<br>первое впечатление</h1><p>Посмотри короткий ролик, затем ответь на несколько вопросов о том, что запомнилось.</p><img src="assets/iskorka.png" alt="Дракончик Искорка приветствует тебя"><p>Здесь нет правильных или неправильных ответов.</p></div>
-      <div class="welcome-action"><button class="button button-large" id="begin">${pending?'Продолжить отправку':saved?'Ответ уже сохранён':'Начать'} <span aria-hidden="true">→</span></button><span class="welcome-note">Без регистрации · 7 вопросов</span></div></section>`);
+      <div class="welcome-action"><button class="button button-large" id="begin">${pending?'Отправить ответы':saved?'Ответ уже отправлен':'Начать'} <span aria-hidden="true">→</span></button></div></section>`);
     document.querySelector('#begin').onclick = () => {
       if (pending) {state = pending; finish(); return;}
       if (saved) {state = saved; finish(true); return;}
@@ -39,7 +37,8 @@
   }
   function playVideo() {
     state.metrics.videoAttempts++;
-    setScreen('video', `<section class="screening"><div class="screening-top"><span class="live-dot"></span>Смотри внимательно<span id="seconds">5 секунд</span></div><div class="video-stage"><video id="stimulus" preload="auto" playsinline disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate nofullscreen" aria-label="Ролик игры «Финансовое приключение»"><source src="assets/adventure-5sec.mp4" type="video/mp4"></video></div><div class="time-track"><div id="video-progress"></div></div><p class="muted small" id="video-status" role="status">Загрузка ролика…</p></section>`);
+    const videoFile = matchMedia('(min-aspect-ratio: 1/1)').matches ? 'adventure-5sec-wide.mp4' : 'adventure-5sec.mp4';
+    setScreen('video', `<section class="screening"><div class="screening-top"><span class="live-dot"></span>Смотри внимательно<span id="seconds">5 секунд</span></div><div class="video-stage"><video id="stimulus" preload="auto" playsinline disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate nofullscreen" aria-label="Ролик игры «Финансовое приключение»"><source src="assets/${videoFile}" type="video/mp4"></video></div><div class="time-track"><div id="video-progress"></div></div><p class="muted small" id="video-status" role="status">Загрузка ролика…</p></section>`);
     const video = document.querySelector('#stimulus');
     const status = document.querySelector('#video-status');
     let completed = false, frameRequest = 0, began = false;
@@ -92,7 +91,7 @@
     };
   }
   async function finish(alreadySaved = false) {
-    setScreen('finish', `<section class="panel finish"><div class="success-icon">✓</div><span class="eyebrow">Исследование завершено</span><h1>Спасибо за помощь!</h1><p>Твои впечатления помогут нам сделать<br>«Финансовое приключение» лучше.</p><div id="save-status" class="save-status" role="status">${alreadySaved?'Твой ответ уже сохранён. Повторно проходить тест не нужно.':'Сохраняем ответы…'}</div><div class="finish-actions" id="finish-actions"></div><img class="finish-dragon" src="assets/iskorka.png" alt="Искорка благодарит тебя"></section>`);
+    setScreen('finish', `<section class="panel finish"><div class="success-icon">✓</div><span class="eyebrow">${alreadySaved?'Ответ принят':'Последний шаг'}</span><h1>Спасибо за помощь!</h1><p>Твои впечатления помогут нам сделать<br>«Финансовое приключение» лучше.</p><div id="save-status" class="save-status" role="status">${alreadySaved?'Твой ответ уже отправлен организатору. Можно закрыть страницу.':'Отправляем ответы…'}</div><div class="finish-actions" id="finish-actions"></div></section>`);
     if(alreadySaved) return;
     await save();
   }
@@ -101,23 +100,15 @@
     const status = document.querySelector('#save-status'), actions = document.querySelector('#finish-actions');
     status.textContent = 'Сохраняем ответы…'; actions.innerHTML = '';
     try {
-      if(configured) {
-        await api('/rest/v1/rpc/submit_research_response',{method:'POST',body:{payload:state}});
-        status.textContent='Ответы отправлены организатору. Можно закрыть страницу.';
-      } else {
-        const rows=storage.read(localKey,[]);if(!rows.some(r=>r.id===state.id)) rows.push(state);
-        if(!storage.write(localKey,rows)) throw new Error('local-storage-unavailable');
-        status.textContent='Ответы сохранены только на этом устройстве. Для передачи организатору скачай файл с ответами.';
-        actions.innerHTML='<button class="button button-secondary" id="download-response">Скачать ответы</button>';
-        document.querySelector('#download-response').onclick=()=>download(`answer-${state.id.slice(0,8)}.json`,JSON.stringify(state,null,2),'application/json');
-      }
-      storage.write(completedKey,state); storage.write(pendingKey,null); pending=null;
+      await api('/api/responses',{method:'POST',body:state});
+      status.textContent='Ответы отправлены организатору. Можно закрыть страницу.';
+      document.querySelector('.finish .eyebrow').textContent='Исследование завершено';
+      saved={id:state.id};storage.write(completedKey,saved); storage.write(pendingKey,null); pending=null;
     } catch {
       const buffered=storage.write(pendingKey,state);
-      status.textContent=buffered?'Не получилось отправить ответы. Они сохранены на устройстве — попробуй отправить ещё раз.':'Не получилось сохранить ответы. Скачай их, чтобы не потерять.';
-      actions.innerHTML='<button class="button" id="retry-save">Повторить отправку</button><button class="text-button" id="download-response">Скачать ответы</button>';
+      status.textContent=buffered?'Пока не удалось отправить ответы. Проверь подключение и повтори отправку. Ответы не потеряются при перезагрузке.':'Пока не удалось отправить ответы. Не закрывай страницу и попробуй ещё раз.';
+      actions.innerHTML='<button class="button" id="retry-save">Повторить отправку</button>';
       document.querySelector('#retry-save').onclick=save;
-      document.querySelector('#download-response').onclick=()=>download(`answer-${state.id.slice(0,8)}.json`,JSON.stringify(state,null,2),'application/json');
     } finally {saving=false;}
   }
   document.querySelector('#privacy').onclick=()=>document.querySelector('#privacy-dialog').showModal();
