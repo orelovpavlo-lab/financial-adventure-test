@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: financial-adventure-test
+    runtime: static
+    buildCommand: echo "Static site ready"
+    staticPublishPath: .
